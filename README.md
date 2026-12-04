@@ -9,6 +9,9 @@ Proyecto de diseño e implementación de una solución basada en **Bases de Dato
 - **Erick Cárdenas Moscoso**
 - **Carlos Ocampo Zapata**
 
+### 👨‍🏫 Docente
+- **Felix Rafael Contreras Martinez**
+
 ---
 
 ## 🏗️ Arquitectura y Distribución del Dataset (260 Registros)
