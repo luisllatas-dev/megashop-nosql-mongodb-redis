@@ -2,6 +2,9 @@
 
 Proyecto de diseño e implementación de una solución basada en **Bases de Datos No Relacionales** para la plataforma de e-commerce y delivery **Megashop**, combinando **MongoDB 7.0** (persistencia documental BSON) y **Redis Stack 7.2** (almacenamiento clave-valor en memoria RAM con expiración automática `TTL`).
 
+> 🌐 **Presentación Web Interactiva y Simulador de Consola (GitHub Pages):**  
+> **[Abrir Demo Interactiva — Megashop NoSQL ↗](https://luisllatas-dev.github.io/megashop-nosql-mongodb-redis/)**
+
 ---
 
 ## 👥 Integrantes del Equipo
@@ -34,6 +37,9 @@ La solución reemplaza el uso de hojas de cálculo por una arquitectura híbrida
 ## 📂 Estructura del Repositorio
 
 ```text
+├── assets/
+│   ├── styles.css                  # Estilos de la presentación web (Modo Oscuro ergonómico + toggle Claro)
+│   └── app.js                      # Lógica interactiva de diapositivas, explorador y consola simulada
 ├── config/
 │   ├── mongod.conf                 # Configuración MongoDB (WiredTiger + compresión snappy)
 │   └── redis.conf                  # Configuración Redis (maxmemory 256mb + allkeys-lru + listpack)
@@ -46,6 +52,7 @@ La solución reemplaza el uso de hojas de cálculo por una arquitectura híbrida
 ├── 1_iniciar_y_cargar_todo.ps1     # Script 1-Click: levanta Docker y carga los 260 registros con TTL al 100%
 ├── 2_limpiar_y_apagar.ps1          # Script 1-Click: limpia bases de datos y apaga los contenedores
 ├── docker-compose.yml              # Orquestación de contenedores (MongoDB 7.0 + Redis Stack)
+├── index.html                      # Presentación web interactiva oscura y consola simulada (GitHub Pages)
 └── README.md
 ```
 

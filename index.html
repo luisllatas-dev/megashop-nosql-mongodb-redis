@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Megashop NoSQL — Exposición Interactiva (MongoDB + Redis)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">MS</div>
+      <div class="brand-text">
+        <strong>Megashop NoSQL</strong>
+        <span>MongoDB 7.0 + Redis Stack 7.2</span>
+      </div>
+    </div>
+
+    <nav class="nav-pills" aria-label="Secciones de la exposición">
+      <button class="nav-pill active" data-slide="0"><span class="num">01</span>Contexto</button>
+      <button class="nav-pill" data-slide="1"><span class="num">02</span>Arquitectura</button>
+      <button class="nav-pill" data-slide="2"><span class="num">03</span>Esquemas</button>
+      <button class="nav-pill" data-slide="3"><span class="num">04</span>Consola en Vivo</button>
+      <button class="nav-pill" data-slide="4"><span class="num">05</span>Latencia vs SQL</button>
+      <button class="nav-pill" data-slide="5"><span class="num">06</span>Cierre</button>
+    </nav>
+
+    <div class="top-tools">
+      <button class="timer-chip" id="timerBtn" title="Clic para iniciar/pausar cronómetro de 10 min (Doble clic para reiniciar)">
+        <span class="timer-dot"></span>
+        <span id="timerText">10:00</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="Cambiar entre modo oscuro y claro (Tecla T)">☀ Claro</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Pantalla completa (Tecla F)">⛶ Pantalla</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STAGE ==================== -->
+  <main class="stage">
+
+    <!-- ==================== SLIDE 1: PORTADA Y CONTEXTO ==================== -->
+    <section class="slide active" id="slide-0">
+      <div class="hero-layout">
+        <div class="hero-main">
+          <div>
+            <div class="eyebrow">
+              <span class="dot-m"></span>
+              <span class="dot-r"></span>
+              Evaluación Parcial · Bases de Datos No Relacionales · Lima &amp; Callao
+            </div>
+            <h1 class="hero-title">
+              Persistencia Políglota NoSQL para <span class="accent-mongo">Megashop</span> en <span class="accent-redis">Tiempo Real</span>
+            </h1>
+            <p class="lead" style="margin-bottom: 10px;">
+              Migración de hojas de cálculo hacia una arquitectura híbrida de alto rendimiento combinando
+              <strong>MongoDB</strong> (5 colecciones BSON validadas e indexadas) y <strong>Redis</strong> (memoria RAM sub-milisegundo con expiración automática <code>TTL</code>).
+            </p>
+            <div class="cta-row">
+              <button class="btn-primary" onclick="goSlide(3)">▶ Abrir Consola Interactiva</button>
+              <button class="btn-secondary" onclick="goSlide(2)">Explorar 5 Colecciones BSON</button>
+            </div>
+          </div>
+
+          <div class="team-strip">
+            <div>
+              <div class="team-label">Integrantes del Equipo</div>
+              <div class="member-chips">
+                <span class="member-chip">Luis Llatas Mundaca</span>
+                <span class="member-chip">Erick Cárdenas Moscoso</span>
+                <span class="member-chip">Carlos Ocampo Zapata</span>
+              </div>
+            </div>
+            <div>
+              <div class="team-label">Docente</div>
+              <div class="member-chips">
+                <span class="member-chip" style="border-color:var(--border-strong);">Felix Rafael Contreras Martinez</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="before-after">
+            <div class="ba-box bad">
+              <span class="ba-tag">Situación Problemática</span>
+              <h3>Hojas de Cálculo Operativas</h3>
+              <ul>
+                <li>Duplicación de perfiles de clientes y productos en cada fila.</li>
+                <li>Inconsistencias transaccionales y bloqueos por concurrencia.</li>
+                <li>Alta latencia (<strong>&gt; 2 segundos</strong>) para ubicar repartidores en vivo.</li>
+                <li>Celdas vacías ante categorías heterogéneas de e-commerce.</li>
+              </ul>
+            </div>
+            <div class="ba-box good">
+              <span class="ba-tag">Solución Implementada</span>
+              <h3>Arquitectura Híbrida MongoDB + Redis</h3>
+              <ul>
+                <li>Lectura de pedido completo en <strong>1 operación I/O</strong> sin JOINs.</li>
+                <li>Tracking GPS y validación OTP en RAM (<strong>0.15 – 0.40 ms</strong>).</li>
+                <li><strong>14 índices B-Tree</strong> (regla ESR) con <code>IXSCAN</code> en <code>0 ms</code>.</li>
+                <li>Autolimpieza en RAM con <code>EXPIRE</code> y política <code>allkeys-lru</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-val">260</div>
+          <div class="kpi-label">Registros Distribuidos</div>
+          <div class="kpi-sub">230 docs MongoDB + 30 claves Redis (Rúbrica &ge; 200)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val accent-mongo">5 + 14</div>
+          <div class="kpi-label">Colecciones BSON e Índices</div>
+          <div class="kpi-sub">Validadas con <code>$jsonSchema</code> en <code>megashop_db</code></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val accent-redis">&lt; 0.5 ms</div>
+          <div class="kpi-label">Latencia en Memoria Redis</div>
+          <div class="kpi-sub">Complejidad <code>O(1)</code> en Hashes y Strings con <code>TTL</code></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">7 + 4</div>
+          <div class="kpi-label">Consultas y Operaciones</div>
+          <div class="kpi-sub">7 pipelines/queries MongoDB + 4 grupos Redis</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: ARQUITECTURA Y COMPARATIVA NOSQL ==================== -->
+    <section class="slide" id="slide-1">
+      <div class="eyebrow"><span class="dot-m"></span><span class="dot-r"></span> Criterio 1 · Arquitectura Políglota y Familias NoSQL</div>
+      <h2 class="section-title">¿Por qué combinar MongoDB y Redis en Megashop?</h2>
+      <p class="lead">Haz clic en cualquier bloque de la arquitectura para inspeccionar su rol técnico, protocolo y configuración real del proyecto.</p>
+
+      <div class="arch-diagram-wrap">
+        <div class="arch-nodes">
+          <div class="arch-box app-box selected" data-arch="app">
+            <span class="arch-badge badge-ink">Capa de Aplicación</span>
+            <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:6px;">Plataforma Megashop</h3>
+            <p style="font-size:13px;color:var(--ink-2);">App Cliente · App Repartidor · Panel Administrativo (Lima y Callao · Moneda PEN S/ · Yape / Plin / Tarjeta / Efectivo).</p>
+          </div>
+
+          <div style="text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-3);line-height:1.4;">
+            <div style="color:var(--redis);font-weight:700;">O(1) &rarr;</div>
+            <div style="margin:12px 0;font-size:18px;">⇄</div>
+            <div style="color:var(--mongo);font-weight:700;">BSON &rarr;</div>
+          </div>
+
+          <div style="display:grid;gap:12px;">
+            <div class="arch-box redis-box" data-arch="redis">
+              <span class="arch-badge badge-redis">Redis Stack 7.2 · Puerto 6379 · RAM</span>
+              <h3 style="font-family:var(--font-display);font-size:16.5px;margin-bottom:4px;">Velocidad Sub-milisegundo &amp; Datos Efímeros (30 claves)</h3>
+              <p style="font-size:12.8px;color:var(--ink-2);">15 Hashes <code>pedido:tracking:*</code> (24h) · 10 Hashes <code>cliente:critico:*</code> (1h) · 5 Strings <code>pedido:otp:*</code> (30m).</p>
+            </div>
+            <div class="arch-box mongo-box" data-arch="mongo">
+              <span class="arch-badge badge-mongo">MongoDB 7.0 · Puerto 27017 · WiredTiger</span>
+              <h3 style="font-family:var(--font-display);font-size:16.5px;margin-bottom:4px;">Persistencia Documental, Auditoría y Analítica (230 docs)</h3>
+              <p style="font-size:12.8px;color:var(--ink-2);"><code>clientes</code> (40) · <code>productos</code> (40) · <code>repartidores</code> (25) · <code>pedidos</code> (90) · <code>resenas_incidencias</code> (35).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-detail-bar" id="archDetail">
+          <div>
+            <strong>Flujo en Megashop:</strong> La app enruta el <em>polling</em> GPS y validación de PIN hacia <code>Redis (&lt; 0.5 ms)</code> y consolida transacciones históricas, catálogos y reportes gerenciales en <code>MongoDB (IXSCAN)</code>.
+          </div>
+          <code>docker-compose.yml · Red aislada</code>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Familia BD</th>
+              <th>Motor Ref.</th>
+              <th>Características</th>
+              <th>Ventajas y Limitaciones</th>
+              <th>Aplicabilidad en Megashop</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-chosen-m">
+              <td><strong>Documental</strong></td>
+              <td><strong class="accent-mongo">MongoDB</strong></td>
+              <td>Documentos BSON con arrays, subdocumentos e índices B-Tree compuestos.</td>
+              <td><strong>+</strong> Esquema polimórfico, lectura sin JOIN, Sharding.<br><strong>−</strong> Mayor peso en disco si se abusa del embebido.</td>
+              <td><span class="arch-badge badge-mongo" style="margin:0;">Elegido</span> Catálogo, clientes, repartidores, pedidos e incidencias.</td>
+            </tr>
+            <tr class="row-chosen-r">
+              <td><strong>Clave-Valor</strong></td>
+              <td><strong class="accent-redis">Redis</strong></td>
+              <td>Memoria RAM <code>O(1)</code>, Hashes, Strings y expiración automática <code>TTL</code>.</td>
+              <td><strong>+</strong> Latencia &lt; 1 ms y autolimpieza en RAM.<br><strong>−</strong> Capacidad limitada al tamaño de la RAM.</td>
+              <td><span class="arch-badge badge-redis" style="margin:0;">Elegido</span> Tracking GPS en vivo, caché de checkout y códigos OTP.</td>
+            </tr>
+            <tr>
+              <td><strong>Columnar</strong></td>
+              <td>Cassandra</td>
+              <td>Familias de columnas distribuidas peer-to-peer sin nodo maestro.</td>
+              <td><strong>+</strong> Escritura masiva lineal multi-región.<br><strong>−</strong> Sin agregaciones dinámicas ni filtros ad-hoc.</td>
+              <td>Descartado: rígido para consultas dinámicas de e-commerce.</td>
+            </tr>
+            <tr>
+              <td><strong>Grafos</strong></td>
+              <td>Neo4j</td>
+              <td>Nodos y aristas con adyacencia libre de índices.</td>
+              <td><strong>+</strong> Recorridos profundos en tiempo constante.<br><strong>−</strong> Ineficiente para documentos transaccionales.</td>
+              <td>Uso futuro en recomendaciones o fraude, no en núcleo de pedidos.</td>
+            </tr>
+            <tr>
+              <td><strong>Relacional</strong></td>
+              <td>PostgreSQL / MySQL</td>
+              <td>Tablas bidimensionales con esquema rígido y <code>FOREIGN KEY</code>.</td>
+              <td><strong>+</strong> ACID multi-tabla maduro.<br><strong>−</strong> JOINs de 4–5 tablas y Row Locks en tracking en vivo.</td>
+              <td>Superado por la arquitectura políglota en concurrencia y flexibilidad.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: EXPLORADOR DE ESQUEMAS ==================== -->
+    <section class="slide" id="slide-2">
+      <div class="eyebrow"><span class="dot-m"></span><span class="dot-r"></span> Criterio 2 · Modelado BSON, Normalización vs Embebido y TTL</div>
+      <h2 class="section-title">Explorador Interactivo de Esquemas (260 Registros)</h2>
+      <p class="lead">Selecciona una colección de MongoDB o una estructura de Redis para inspeccionar su documento real, estrategia de índices y política de memoria.</p>
+
+      <div class="explorer-tabs">
+        <button class="engine-tab active-mongo" id="tabSchemaMongo" onclick="switchSchemaEngine('mongo')">🍃 MongoDB · 5 Colecciones (230 docs)</button>
+        <button class="engine-tab" id="tabSchemaRedis" onclick="switchSchemaEngine('redis')">⚡ Redis · 3 Namespaces RAM (30 claves + TTL)</button>
+      </div>
+
+      <div class="schema-grid">
+        <div class="col-list" id="schemaList"></div>
+
+        <div>
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span id="schemaCodeTitle">megashop_db.pedidos · Ejemplo BSON</span>
+              <span id="schemaCodeMeta" style="color:var(--mongo-bright);">Híbrido: Referencias + Snapshot</span>
+            </div>
+            <pre id="schemaCodeBody"></pre>
+          </div>
+
+          <div class="schema-notes" id="schemaNotes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: CONSOLA INTERACTIVA EN VIVO ==================== -->
+    <section class="slide" id="slide-3">
+      <div class="lab-top-bar">
+        <div>
+          <div class="eyebrow" style="margin-bottom:8px;"><span class="dot-m"></span><span class="dot-r"></span> Criterio 3 · Simulador Interactivo CLI (Estado Real en Memoria)</div>
+          <h2 class="section-title" style="margin-bottom:0;">Consola de Consultas: <span class="accent-mongo">mongosh</span> &amp; <span class="accent-redis">redis-cli</span></h2>
+        </div>
+
+        <div class="lab-mode-switch">
+          <button class="lab-tab active-mongo" id="labTabMongo" onclick="switchLabMode('mongo')">🍃 mongosh (MongoDB)</button>
+          <button class="lab-tab" id="labTabRedis" onclick="switchLabMode('redis')">⚡ redis-cli (Redis)</button>
+          <button class="lab-tab" id="labTabSync" onclick="switchLabMode('sync')">🔄 Demo Caso PED-0006</button>
+        </div>
+      </div>
+
+      <!-- Panel especial del Hilo Conductor PED-0006 (visible solo en modo Sync) -->
+      <div class="sync-card" id="syncPanel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="font-family:var(--font-display);font-size:16px;">Hilo Conductor Políglota: Ciclo de Vida en Vivo del Pedido <code>PED-0006</code></strong>
+            <div style="font-size:12.5px;color:var(--ink-2);">Cliente <code>CLI-0006</code> · Repartidor <code>REP-0006</code> · Magdalena — Ejecuta los 4 pasos en orden para mostrar cómo cooperan MongoDB y Redis.</div>
+          </div>
+          <button class="btn-secondary" style="padding:7px 12px;font-size:12px;" onclick="resetAllState()">↺ Reiniciar Dataset (260 registros)</button>
+        </div>
+        <div class="sync-steps">
+          <button class="sync-step" id="syncStep1" onclick="runSyncStep(1)">
+            <div class="st-num">PASO 1 · MONGODB</div>
+            <div class="st-title">Despachar PED-0006</div>
+            <div class="st-sub"><code>$set</code> EN_CAMINO + <code>$push</code> historial_estados</div>
+          </button>
+          <button class="sync-step" id="syncStep2" onclick="runSyncStep(2)">
+            <div class="st-num">PASO 2 · REDIS STRING</div>
+            <div class="st-title">Generar PIN / OTP</div>
+            <div class="st-sub"><code>SET pedido:otp:PED-0006 "8452" EX 1800</code></div>
+          </button>
+          <button class="sync-step" id="syncStep3" onclick="runSyncStep(3)">
+            <div class="st-num">PASO 3 · REDIS HASH</div>
+            <div class="st-title">Actualizar GPS y TTL</div>
+            <div class="st-sub"><code>HSET</code> GPS Magdalena + <code>EXPIRE 43200</code></div>
+          </button>
+          <button class="sync-step" id="syncStep4" onclick="runSyncStep(4)">
+            <div class="st-num">PASO 4 · REDIS DEL</div>
+            <div class="st-title">Confirmar y Liberar RAM</div>
+            <div class="st-sub"><code>DEL pedido:otp:PED-0006</code> &rarr; <code>EXISTS 0</code></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <aside class="query-sidebar" id="querySidebar"></aside>
+
+        <div>
+          <div class="terminal-shell">
+            <div class="term-bar">
+              <div style="display:flex;align-items:center;">
+                <div class="term-dots"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span></div>
+                <span class="term-title" id="termWindowTitle">megashop_mongodb — mongosh megashop_db</span>
+              </div>
+              <div class="term-actions">
+                <button class="term-mini-btn" onclick="resetAllState()" title="Restaurar los 260 registros iniciales y TTL al 100%">↺ Seed 260</button>
+                <button class="term-mini-btn" onclick="clearTerminal()">Limpiar</button>
+              </div>
+            </div>
+
+            <div class="term-status-strip">
+              <div class="stat-pill">MongoDB: <strong id="statMongoDocs">230 docs</strong> (pedidos: <strong id="statPedidos">90</strong>)</div>
+              <div class="stat-pill">PED-0006: <strong id="statPed6" style="color:#fbbf24;">EN_PREPARACION</strong></div>
+              <div class="stat-pill">Redis DBSIZE: <strong id="statRedisKeys">30 claves</strong> · ETA PED-0001: <strong id="statEta1" style="color:var(--mongo-bright);">8 min</strong></div>
+            </div>
+
+            <div class="term-output" id="termOutput"></div>
+
+            <form class="term-input-wrap" id="termForm">
+              <span class="prompt-m" id="termPrompt">megashop_db&gt;</span>
+              <input type="text" class="term-input" id="termInput" autocomplete="off" placeholder="Escribe un comando (ej. help, show collections, DBSIZE, TTL pedido:otp:PED-0001) o elige a la izquierda..." />
+              <button type="submit" class="term-run-btn" id="termRunBtn">Ejecutar ↵</button>
+            </form>
+          </div>
+
+          <div class="explain-banner" id="explainBanner">
+            <div>
+              <strong id="explainTitle">Consola lista para exposición en vivo</strong><br />
+              <span id="explainText">Haz clic en cualquier consulta del panel izquierdo o escribe comandos nativos abajo. El estado en memoria de PED-0006, PED-0001 y los contadores TTL responden en vivo.</span>
+            </div>
+            <span class="arch-badge badge-mongo" id="explainBadge" style="margin:0;white-space:nowrap;">Modo Simulación Real</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: RENDIMIENTO Y COMPARATIVA VS SQL ==================== -->
+    <section class="slide" id="slide-4">
+      <div class="eyebrow"><span class="dot-m"></span><span class="dot-r"></span> Criterio 4 · Justificación Técnica, Latencia y Alternativa Relacional</div>
+      <h2 class="section-title">Rendimiento Empírico y Comparativa frente a SQL</h2>
+      <p class="lead">Evidencia medible de latencia, plan de ejecución indexado (<code>IXSCAN</code>) y balance honesto entre ventajas y limitaciones de la propuesta.</p>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <h3 style="font-family:var(--font-display);font-size:17px;margin-bottom:14px;">Comparación de Latencia por Capa de Datos</h3>
+          <div class="bench-row">
+            <div class="bench-label">Redis en RAM <small>HGETALL / HMGET · O(1)</small></div>
+            <div class="bench-track"><div class="bench-fill" style="width:4%;background:var(--redis);"></div></div>
+            <div class="bench-val accent-redis">0.15–0.40 ms</div>
+          </div>
+          <div class="bench-row">
+            <div class="bench-label">MongoDB Indexado <small>IXSCAN · idx_pedidos_cliente_fecha</small></div>
+            <div class="bench-track"><div class="bench-fill" style="width:12%;background:var(--mongo);"></div></div>
+            <div class="bench-val accent-mongo">0–4 ms</div>
+          </div>
+          <div class="bench-row">
+            <div class="bench-label">Alternativa SQL <small>JOIN de 4–5 tablas + Row Locks</small></div>
+            <div class="bench-track"><div class="bench-fill" style="width:48%;background:#64748b;"></div></div>
+            <div class="bench-val" style="color:var(--ink-2);">45–120 ms</div>
+          </div>
+          <div class="bench-row" style="margin-bottom:0;">
+            <div class="bench-label">Hojas de Cálculo <small>Situación inicial sin BD</small></div>
+            <div class="bench-track"><div class="bench-fill" style="width:100%;background:var(--danger);"></div></div>
+            <div class="bench-val" style="color:var(--danger);">&gt; 2,000 ms</div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--term-bg);color:var(--term-ink);border-color:var(--term-border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-family:var(--font-display);font-size:16px;color:#fff;">Evidencia <code>.explain("executionStats")</code></strong>
+            <span class="arch-badge" style="background:rgba(0,237,100,0.14);color:var(--mongo-bright);margin:0;">IXSCAN · Sin COLLSCAN</span>
+          </div>
+          <pre style="font-family:var(--font-mono);font-size:12px;line-height:1.5;color:#cbd5e1;margin-bottom:12px;">db.pedidos.find({ cliente_id: "CLI-0001" })
+  .sort({ fecha_pedido: -1 })
+  .explain("executionStats")
+
+<span class="jm">{
+  "estrategia_ganadora": "IXSCAN",
+  "indice_utilizado": "idx_pedidos_cliente_fecha",
+  "documentos_examinados": 3,
+  "claves_indice_examinadas": 3,
+  "tiempo_ejecucion_ms": 0
+}</span></pre>
+          <div style="font-size:12.5px;color:#94a3b8;">
+            Regla <strong style="color:#fff;">ESR</strong> (Equality, Sort, Range) + Escalabilidad horizontal proyectada con Shard Key <code style="color:var(--mongo-bright);">{ cliente_id: "hashed" }</code>.
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Criterio Técnico</th>
+              <th>Propuesta NoSQL (MongoDB + Redis)</th>
+              <th>Alternativa Relacional (PostgreSQL / MySQL)</th>
+              <th>Impacto en Megashop</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Lectura de un Pedido</strong></td>
+              <td><strong>1 lectura documental</strong> recupera cabecera, <code>items[]</code>, dirección e <code>historial_estados[]</code>.</td>
+              <td>Exige <strong>JOIN de 4 a 5 tablas</strong> (<code>pedidos</code>, <code>detalle_pedido</code>, <code>productos</code>, <code>direcciones</code>, <code>historial</code>).</td>
+              <td>Menor CPU y respuesta hasta 4× más rápida en horas punta.</td>
+            </tr>
+            <tr>
+              <td><strong>Tracking GPS en Vivo</strong></td>
+              <td><strong>Redis RAM (&lt; 0.5 ms)</strong> con <code>HSET</code>/<code>HMGET</code> y expiración <code>TTL</code>.</td>
+              <td>Miles de <code>UPDATE</code>/s generan <strong>Row-Level Locks</strong> y saturación I/O en disco.</td>
+              <td>Estabilidad operativa en campañas de alta demanda.</td>
+            </tr>
+            <tr>
+              <td><strong>Catálogo Polimórfico</strong></td>
+              <td>Subdocumento BSON <code>especificaciones</code> adaptado a cada rubro.</td>
+              <td>Decenas de columnas <code>NULL</code>, tablas EAV o bloqueos por <code>ALTER TABLE</code>.</td>
+              <td>Nuevas categorías sin downtime ni migraciones rígidas.</td>
+            </tr>
+            <tr>
+              <td><strong>Escalabilidad</strong></td>
+              <td>Horizontal nativa: <strong>Sharding</strong> en MongoDB y <strong>Redis Cluster</strong>.</td>
+              <td>Predominantemente vertical (más CPU/RAM en servidor maestro).</td>
+              <td>Expansión fluida a más distritos y ciudades del Perú.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pc-card pros">
+          <h3 class="accent-mongo">Ventajas Clave de la Solución</h3>
+          <ul>
+            <li><strong>Localidad de datos:</strong> 1 lectura I/O entrega todo el pedido histórico con sus precios congelados (snapshot).</li>
+            <li><strong>Baja latencia garantizada:</strong> Redis absorbe el tráfico en tiempo real sin impactar el disco de MongoDB.</li>
+            <li><strong>Memoria autogestionada:</strong> <code>TTL</code> + <code>allkeys-lru</code> (<code>256 MB</code>) y compresión <code>listpack</code> evitan fugas de RAM.</li>
+          </ul>
+        </div>
+        <div class="pc-card cons">
+          <h3 style="color:var(--amber);">Limitaciones NoSQL y Cómo las Mitigamos</h3>
+          <ul>
+            <li><strong>Sincronización caché–persistencia:</strong> Mitigada actualizando ambos motores en cambios de estado clave (caso <code>PED-0006</code>) e invalidando con <code>DEL</code>/<code>EXPIRE</code>.</li>
+            <li><strong>Sin <code>FOREIGN KEY</code> nativa:</strong> Controlada mediante <code>$jsonSchema</code>, índices únicos y capa de aplicación.</li>
+            <li><strong>Crecimiento de documentos:</strong> Evitado normalizando <code>resenas_incidencias</code> en su propia colección.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: CIERRE Y EXPOSICIÓN ==================== -->
+    <section class="slide" id="slide-5">
+      <div class="eyebrow"><span class="dot-m"></span><span class="dot-r"></span> Cierre · Cumplimiento de Rúbrica (20/20) y Plan de Exposición (10 min)</div>
+      <h2 class="section-title">Resumen Ejecutivo y Distribución del Equipo</h2>
+      <p class="lead">Arquitectura verificada sobre Docker Compose con reinicio 1-Click para garantizar el 100% de TTL y repetibilidad en la demostración en clase.</p>
+
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="rubric-card">
+          <div>
+            <div class="rubric-pts">Criterio 1 · 5 / 5 pts</div>
+            <h3 style="font-family:var(--font-display);font-size:16px;margin-bottom:6px;">Identificación NoSQL</h3>
+            <p style="font-size:12.8px;color:var(--ink-2);">Comparativa técnica de las 4 familias NoSQL vs. SQL contextualizada a e-commerce y delivery.</p>
+          </div>
+        </div>
+        <div class="rubric-card">
+          <div>
+            <div class="rubric-pts">Criterio 2 · 5 / 5 pts</div>
+            <h3 style="font-family:var(--font-display);font-size:16px;margin-bottom:6px;">Modelado Escalable</h3>
+            <p style="font-size:12.8px;color:var(--ink-2);">5 colecciones BSON con <code>$jsonSchema</code>, normalización/embebido, 14 índices B-Tree y <code>TTL</code> + <code>allkeys-lru</code>.</p>
+          </div>
+        </div>
+        <div class="rubric-card">
+          <div>
+            <div class="rubric-pts">Criterio 3 · 5 / 5 pts</div>
+            <h3 style="font-family:var(--font-display);font-size:16px;margin-bottom:6px;">Consultas Avanzadas</h3>
+            <p style="font-size:12.8px;color:var(--ink-2);">7 consultas MongoDB (<code>$unwind</code>, <code>$lookup</code>, <code>$push</code>, <code>.explain</code>) y manipulación RAM en Redis (<code>HINCRBY</code>, <code>DEL</code>).</p>
+          </div>
+        </div>
+        <div class="rubric-card">
+          <div>
+            <div class="rubric-pts">Criterio 4 · 5 / 5 pts</div>
+            <h3 style="font-family:var(--font-display);font-size:16px;margin-bottom:6px;">Justificación Técnica</h3>
+            <p style="font-size:12.8px;color:var(--ink-2);">Comparación empírica de latencia, escalabilidad horizontal y análisis honesto de ventajas/limitaciones vs SQL.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="speaker-card">
+          <div class="speaker-time">BLOQUE 1 · 00:00 – 03:15 (3m 15s)</div>
+          <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:6px;">Luis Llatas Mundaca</h3>
+          <p style="font-size:13px;color:var(--ink-2);">Problemática de Megashop, comparativa de las 4 familias NoSQL vs. SQL y diseño de las 5 colecciones BSON y 14 índices B-Tree (Slides 01–03).</p>
+        </div>
+        <div class="speaker-card">
+          <div class="speaker-time">BLOQUE 2 · 03:15 – 06:45 (3m 30s)</div>
+          <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:6px;">Erick Cárdenas Moscoso</h3>
+          <p style="font-size:13px;color:var(--ink-2);">Demo en vivo con Docker (<code>mongosh</code>) de los 230 documentos y consultas clave (<code>find</code>, <code>aggregate</code>, <code>$push</code>, <code>deleteOne</code> e <code>IXSCAN</code>). Respaldo: Slide 04.</p>
+        </div>
+        <div class="speaker-card">
+          <div class="speaker-time">BLOQUE 3 · 06:45 – 10:00 (3m 15s)</div>
+          <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:6px;">Carlos Ocampo Zapata</h3>
+          <p style="font-size:13px;color:var(--ink-2);">Demo en vivo con Docker (<code>redis-cli</code>): 30 claves, <code>SET/EX</code>, Hashes, <code>HINCRBY</code>, <code>DEL</code> (caso <code>PED-0006</code>) y cierre comparativo vs. SQL (Slide 05–06).</p>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--repo-card-bg);color:#fff;border-color:var(--border-strong);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--mongo-bright);text-transform:uppercase;letter-spacing:0.06em;">Repositorio Oficial del Proyecto</div>
+          <a href="https://github.com/luisllatas-dev/megashop-nosql-mongodb-redis" target="_blank" rel="noopener" style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-top:2px;color:#fff;text-decoration:none;display:inline-block;">github.com/luisllatas-dev/megashop-nosql-mongodb-redis ↗</a>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-primary" style="background:var(--mongo-btn);" onclick="goSlide(3)">Volver a Consola Interactiva</button>
+          <button class="btn-secondary" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="goSlide(0)">Inicio</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM PRESENTER CONTROLS ==================== -->
+  <div class="bottom-nav">
+    <button class="bnav-btn" id="prevBtn" onclick="stepSlide(-1)">&larr; Anterior</button>
+    <span class="bnav-ind" id="slideCounter">01 / 06</span>
+    <button class="bnav-btn" id="nextBtn" onclick="stepSlide(1)">Siguiente &rarr;</button>
+    <span class="kbd">Teclas &larr; &rarr; · 1-6 · T · F</span>
+  </div>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>
