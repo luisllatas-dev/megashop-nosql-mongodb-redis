@@ -115,6 +115,50 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
      }
    ).sort({ fecha_pedido: -1 })
    ```
+   **Ejemplo de resultado:**
+   ```json
+   [
+     {
+       "pedido_id": "PED-0041",
+       "cliente_id": "CLI-0001",
+       "fecha_pedido": "2026-11-01T17:15:00.000Z",
+       "estado_actual": "ENTREGADO",
+       "metodo_pago": "PLIN",
+       "direccion_entrega": { "distrito": "Miraflores" },
+       "items": [
+         { "nombre": "Cargador Rápido USB-C 65W GaN", "cantidad": 2 },
+         { "nombre": "Powerbank 20000mAh Carga Rápida", "cantidad": 1 },
+         { "nombre": "Webcam Full HD 1080p con Micrófono", "cantidad": 2 }
+       ],
+       "total_pedido": 600.5
+     },
+     {
+       "pedido_id": "PED-0001",
+       "cliente_id": "CLI-0001",
+       "fecha_pedido": "2026-11-01T10:15:00.000Z",
+       "estado_actual": "EN_CAMINO",
+       "metodo_pago": "PLIN",
+       "direccion_entrega": { "distrito": "Miraflores" },
+       "items": [
+         { "nombre": "Cargador Rápido USB-C 65W GaN", "cantidad": 2 },
+         { "nombre": "Powerbank 20000mAh Carga Rápida", "cantidad": 1 }
+       ],
+       "total_pedido": 342.5
+     },
+     {
+       "pedido_id": "PED-0081",
+       "cliente_id": "CLI-0001",
+       "fecha_pedido": "2026-10-01T13:15:00.000Z",
+       "estado_actual": "CANCELADO",
+       "metodo_pago": "PLIN",
+       "direccion_entrega": { "distrito": "Miraflores" },
+       "items": [
+         { "nombre": "Cargador Rápido USB-C 65W GaN", "cantidad": 2 }
+       ],
+       "total_pedido": 200.9
+     }
+   ]
+   ```
 
 4. **Consulta 2 — Rango de fechas con múltiples operadores (`$gte`, `$lte`, `$in`, `$gt`):**
    ```javascript
@@ -129,6 +173,35 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
      },
      { _id: 0, pedido_id: 1, cliente_id: 1, repartidor_id: 1, fecha_pedido: 1, estado_actual: 1, total_pedido: 1 }
    ).sort({ total_pedido: -1 }).limit(8)
+   ```
+   **Ejemplo de resultado (primeros 3 de 8 documentos retornados):**
+   ```json
+   [
+     {
+       "pedido_id": "PED-0041",
+       "cliente_id": "CLI-0001",
+       "repartidor_id": "REP-0016",
+       "fecha_pedido": "2026-11-01T17:15:00.000Z",
+       "estado_actual": "ENTREGADO",
+       "total_pedido": 600.5
+     },
+     {
+       "pedido_id": "PED-0026",
+       "cliente_id": "CLI-0026",
+       "repartidor_id": "REP-0001",
+       "fecha_pedido": "2026-11-06T13:15:00.000Z",
+       "estado_actual": "ENTREGADO",
+       "total_pedido": 508.4
+     },
+     {
+       "pedido_id": "PED-0038",
+       "cliente_id": "CLI-0038",
+       "repartidor_id": "REP-0013",
+       "fecha_pedido": "2026-11-18T14:15:00.000Z",
+       "estado_actual": "ENTREGADO",
+       "total_pedido": 423.3
+     }
+   ]
    ```
 
 5. **Consulta 3A — Agregación financiera por estado de pedido (`$group`, `$project`, `$sort`):**
@@ -155,6 +228,16 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
      },
      { $sort: { ingresos_totales_pen: -1 } }
    ])
+   ```
+   **Ejemplo de resultado:**
+   ```json
+   [
+     { "estado": "ENTREGADO", "cantidad_pedidos": 65, "ingresos_totales_pen": 14126.4, "ticket_promedio_pen": 217.33, "pedido_maximo_pen": 600.5 },
+     { "estado": "PENDIENTE", "cantidad_pedidos": 5, "ingresos_totales_pen": 1826, "ticket_promedio_pen": 365.2, "pedido_maximo_pen": 552.5 },
+     { "estado": "CANCELADO", "cantidad_pedidos": 10, "ingresos_totales_pen": 1676.3, "ticket_promedio_pen": 167.63, "pedido_maximo_pen": 361.5 },
+     { "estado": "EN_CAMINO", "cantidad_pedidos": 5, "ingresos_totales_pen": 1125.9, "ticket_promedio_pen": 225.18, "pedido_maximo_pen": 393.9 },
+     { "estado": "EN_PREPARACION", "cantidad_pedidos": 5, "ingresos_totales_pen": 624.1, "ticket_promedio_pen": 124.82, "pedido_maximo_pen": 212.3 }
+   ]
    ```
 
 6. **Consulta 3B — Agregación avanzada: Top 5 productos más vendidos (`$unwind` + `$lookup`):**
@@ -184,6 +267,16 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
      { $limit: 5 }
    ])
    ```
+   **Ejemplo de resultado:**
+   ```json
+   [
+     { "producto_id": "PROD-0006", "nombre_producto": "Webcam Full HD 1080p con Micrófono", "categoria": "TECNOLOGIA", "unidades_vendidas": 10, "recaudacion_total": 1290 },
+     { "producto_id": "PROD-0024", "nombre_producto": "Probióticos Refrigerados 10 Billones", "categoria": "FARMACIA", "unidades_vendidas": 10, "recaudacion_total": 920 },
+     { "producto_id": "PROD-0028", "nombre_producto": "Pollo a la Brasa Entero + Papas + Ensalada", "categoria": "RESTAURANTE", "unidades_vendidas": 10, "recaudacion_total": 720 },
+     { "producto_id": "PROD-0002", "nombre_producto": "Mouse Inalámbrico Ergonómico 1600 DPI", "categoria": "TECNOLOGIA", "unidades_vendidas": 10, "recaudacion_total": 650 },
+     { "producto_id": "PROD-0014", "nombre_producto": "Arroz Extra Añejo Bolsa 5kg", "categoria": "SUPERMERCADO", "unidades_vendidas": 10, "recaudacion_total": 269 }
+   ]
+   ```
 
 7. **Consulta 4 — Actualización de estado e historial embebido (`$set` + `$push`):**
    ```javascript
@@ -203,6 +296,22 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
 
    db.pedidos.findOne({ pedido_id: "PED-0006" }, { _id: 0, pedido_id: 1, estado_actual: 1, historial_estados: 1 })
    ```
+   **Ejemplo de resultado:**
+   ```json
+   // Respuesta de updateOne:
+   { "acknowledged": true, "insertedId": null, "matchedCount": 1, "modifiedCount": 1, "upsertedCount": 0 }
+
+   // Documento PED-0006 tras la actualización:
+   {
+     "pedido_id": "PED-0006",
+     "estado_actual": "EN_CAMINO",
+     "historial_estados": [
+       { "estado": "PENDIENTE", "fecha": "2026-11-06T15:15:00.000Z", "comentario": "Pedido registrado en Megashop" },
+       { "estado": "EN_PREPARACION", "fecha": "2026-11-06T15:23:00.000Z", "comentario": "Pedido validado y en empaque" },
+       { "estado": "EN_CAMINO", "fecha": "2026-11-20T18:30:00.000Z", "comentario": "Pedido recogido de almacén por repartidor REP-0006 (Sincronizado con Redis)" }
+     ]
+   }
+   ```
 
 8. **Consulta 5 — Eliminación controlada (`deleteOne`):**
    ```javascript
@@ -217,6 +326,10 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
 
    db.pedidos.deleteOne({ pedido_id: "PED-9999", estado_actual: "CANCELADO" })
    ```
+   **Ejemplo de resultado:**
+   ```json
+   { "acknowledged": true, "deletedCount": 1 }
+   ```
 
 9. **Demostración de optimización por índice (`IXSCAN` en `0 ms`):**
    ```javascript
@@ -230,6 +343,15 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
 
    exit
    ```
+   **Ejemplo de resultado:**
+   ```json
+   {
+     "estrategia": "IXSCAN",
+     "indice_usado": "idx_pedidos_cliente_fecha",
+     "docs_examinados": 3,
+     "tiempo_ms": 0
+   }
+   ```
 
 ---
 
@@ -240,36 +362,104 @@ Get-Content scripts/04_redis_operations.redis | docker exec -i megashop_redis re
    docker exec -it megashop_redis redis-cli
    ```
 
-2. **Ejecutar operaciones funcionales en memoria RAM (`SET/GET`, `EXPIRE/TTL`, `Hashes`, `DEL`):**
+2. **Ejecutar operaciones funcionales en memoria RAM (`SET/GET`, `EXPIRE/TTL`, `Hashes`, `DEL`) con ejemplos de resultados:**
    ```redis
    # Verificar las 30 claves cargadas
-   DBSIZE
-   KEYS *
+   > DBSIZE
+   (integer) 30
 
    # 1. Strings y Expiración (Generar código OTP de entrega para PED-0006 por 30 min)
-   SET pedido:otp:PED-0006 "8452" EX 1800
-   GET pedido:otp:PED-0006
-   TTL pedido:otp:PED-0006
+   > SET pedido:otp:PED-0006 "8452" EX 1800
+   "OK"
+   > GET pedido:otp:PED-0006
+   "8452"
+   > TTL pedido:otp:PED-0006
+   (integer) 1799
 
    # 2. Lectura en tiempo real de Hashes (Tracking de pedido y Caché de cliente)
-   HGETALL pedido:tracking:PED-0001
-   HMGET pedido:tracking:PED-0001 estado ubicacion_actual eta_minutos repartidor_id
-   HGETALL cliente:critico:CLI-0001
-   HGET cliente:critico:CLI-0001 direccion_principal
+   > HMGET pedido:tracking:PED-0001 estado ubicacion_actual eta_minutos repartidor_id
+   1) "EN_CAMINO"
+   2) "-12.1145,-77.0312"
+   3) "8"
+   4) "REP-0001"
+
+   > HGET cliente:critico:CLI-0001 direccion_principal
+   "Av. Arequipa 125, Dpto 101 - Miraflores"
 
    # 3. Actualización en memoria de Hash, renovación de TTL y descuento de ETA
-   HSET pedido:tracking:PED-0006 estado "EN_CAMINO" ubicacion_actual "-12.0892,-77.0654" eta_minutos "14" ultima_actualizacion "2026-11-20T18:30:00Z"
-   EXPIRE pedido:tracking:PED-0006 43200
-   HGETALL pedido:tracking:PED-0006
-   TTL pedido:tracking:PED-0006
-   HINCRBY pedido:tracking:PED-0001 eta_minutos -3
-   HGET pedido:tracking:PED-0001 eta_minutos
+   > HSET pedido:tracking:PED-0006 estado "EN_CAMINO" ubicacion_actual "-12.0892,-77.0654" eta_minutos "14" ultima_actualizacion "2026-11-20T18:30:00Z"
+   (integer) 0
+   > EXPIRE pedido:tracking:PED-0006 43200
+   (integer) 1
+   > TTL pedido:tracking:PED-0006
+   (integer) 43200
+   > HINCRBY pedido:tracking:PED-0001 eta_minutos -3
+   (integer) 5
+   > HGET pedido:tracking:PED-0001 eta_minutos
+   "5"
 
    # 4. Eliminación y liberación de memoria RAM tras entrega
-   DEL pedido:otp:PED-0006
-   EXISTS pedido:otp:PED-0006
-   exit
+   > DEL pedido:otp:PED-0006
+   (integer) 1
+   > EXISTS pedido:otp:PED-0006
+   (integer) 0
+   > DBSIZE
+   (integer) 30
+   > exit
    ```
+
+---
+
+## 🧠 Justificación Técnica del Modelo Elegido en Función del Problema Megashop
+
+### 1. Diagnóstico del Problema y Evaluación de Familias NoSQL
+La plataforma de e-commerce y delivery **Megashop** gestionaba sus pedidos y clientes en hojas de cálculo, lo que originaba duplicación de datos, inconsistencias transaccionales, bloqueos por concurrencia y alta latencia (`> 2 s`) al consultar el estado de los repartidores en tiempo real.
+
+Para resolver esta problemática se evaluaron las cuatro familias de bases de datos NoSQL frente al modelo Relacional (SQL):
+
+| Tipo de Base de Datos | Motor Ref. | Características Técnicas | Ventajas Principales | Limitaciones | Aplicabilidad en Megashop |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Documental** | **MongoDB** | Almacena documentos **BSON** autodescriptivos con arrays, subdocumentos e índices compuestos B-Tree. | Esquema flexible (polimorfismo), localidad de datos (lectura sin `JOIN`), escalabilidad horizontal (*Sharding*). | Mayor tamaño en disco si se abusa de la desnormalización. | **Elegido:** Catálogo heterogéneo, perfiles de clientes, repartidores, pedidos e incidencias. |
+| **Clave-Valor (In-Memory)** | **Redis** | Almacenamiento en memoria RAM con acceso `O(1)` por clave, estructuras nativas (`Hashes`, `Strings`) y expiración (`TTL`). | Latencia sub-milisegundo (`< 1 ms`), operaciones atómicas en memoria, limpieza automática con `EXPIRE`. | Capacidad acotada al tamaño de la memoria RAM disponible. | **Elegido:** Tracking GPS de pedidos en vivo, caché de clientes activos y validación de códigos OTP. |
+| **Columnar (Wide-Column)** | Apache Cassandra | Almacena datos por familias de columnas distribuidas en anillos peer-to-peer sin nodo maestro. | Escritura masiva lineal y altísima disponibilidad multi-región. | Sin soporte para agregaciones dinámicas ni `JOIN`. | Telemetría IoT masiva o logs históricos, pero rígido para consultas ad-hoc de pedidos. |
+| **Orientada a Grafos** | Neo4j | Modela nodos, aristas y propiedades con recorrido de punteros directos (*index-free adjacency*). | Consultas de relaciones profundas en tiempo constante. | Baja eficiencia para almacenamiento transaccional de documentos de pedidos. | Detección de fraude o motores de recomendación social, no para el núcleo operativo de pedidos. |
+| **Relacional (SQL)** | PostgreSQL / MySQL | Tablas bidimensionales con esquema rígido, integridad referencial y transacciones ACID multi-tabla. | Consistencia fuerte y estándar SQL maduro. | Costo elevado de múltiples `JOIN` bajo alta concurrencia y escalado principalmente vertical. | Sistemas contables tradicionales de esquema estático. |
+
+### 2. Decisiones de Modelado, Rendimiento, Escalabilidad y Mantenimiento
+1. **Equilibrio entre Normalización y Desnormalización en MongoDB:**
+   - **Normalización (Referencias):** `pedidos` referencia a `cliente_id` y `repartidor_id` para evitar duplicar perfiles maestros; `resenas_incidencias` se separa por `pedido_id` para no bloquear ni inflar el documento transaccional del pedido.
+   - **Desnormalización Controlada (Embebido / Snapshot):** `clientes` embebe `direcciones_entrega[]` (relación *1-a-pocos*); `productos` usa un subdocumento polimórfico `especificaciones` sin columnas nulas; y `pedidos` embebe `items[]` (congelando `precio_unitario` y `subtotal` en el momento de la compra), `direccion_entrega` e `historial_estados[]` (trazabilidad completa en una sola lectura I/O).
+2. **Comparación Empírica de Latencia (Redis vs. MongoDB):**
+   - **Redis (Memoria RAM):** Las operaciones `HGETALL`, `HMGET`, `HSET` y `HINCRBY` tienen complejidad temporal `O(1)` y una latencia de **`0.15 ms` a `0.40 ms`**, absorbiendo miles de actualizaciones GPS y consultas de estado por segundo sin degradar la base documental.
+   - **MongoDB (Persistencia Indexada):** Se implementaron **14 índices B-Tree**, destacando `idx_pedidos_cliente_fecha` (`{ cliente_id: 1, fecha_pedido: -1 }`) diseñado bajo la regla **ESR (Equality, Sort, Range)**. Al ejecutar `.explain("executionStats")` sobre la Consulta 1, el plan ganador es **`IXSCAN`**, examinando únicamente **3 documentos** en **`0 ms`** en motor local (`2–5 ms` bajo carga en red), evitando escaneos completos (`COLLSCAN`).
+3. **Escalabilidad y Mantenimiento:**
+   - **MongoDB** ofrece alta disponibilidad con **Replica Sets** (failover automático), escalabilidad horizontal mediante **Sharding** (clave de partición `{ cliente_id: "hashed" }` en `pedidos`) y evolución sin `ALTER TABLE` con bloqueo de tabla.
+   - **Redis** garantiza un consumo de memoria acotado y predecible mediante `EXPIRE` (`TTL`), compresión `listpack` para Hashes y la política `allkeys-lru` (`maxmemory 256mb` en `config/redis.conf`), purgando automáticamente datos efímeros de tracking y códigos OTP sin tareas programadas externas.
+
+---
+
+## ⚖️ Comparación con una Alternativa Relacional (SQL): Ventajas y Limitaciones
+
+Si Megashop implementara esta misma solución únicamente sobre un motor relacional tradicional (ej. PostgreSQL o MySQL), enfrentaría las siguientes diferencias frente a nuestra arquitectura **MongoDB + Redis**:
+
+| Criterio Técnico | Propuesta NoSQL (MongoDB + Redis) | Alternativa Relacional Tradicional (SQL) | Impacto en el Negocio Megashop |
+| :--- | :--- | :--- | :--- |
+| **Complejidad de Lectura de un Pedido** | **1 sola lectura documental** en `pedidos` recupera cabecera, `items[]`, `direccion_entrega` e `historial_estados[]`. | Requiere un **`JOIN` de 4 a 5 tablas** (`pedidos`, `detalle_pedido`, `productos`, `historial_estados`, `direcciones`). | Menor consumo de CPU y respuesta hasta 4 veces más rápida en horas punta de delivery. |
+| **Tracking de Estados y GPS en Tiempo Real** | **Redis en RAM (`< 0.5 ms`)** con `HSET`/`HMGET` y autolimpieza mediante `TTL`. | Miles de `UPDATE` y `SELECT` por segundo sobre disco generan **bloqueos de fila (*Row Locks*)** y saturación de I/O. | Evita caídas del sistema durante campañas de alta demanda. |
+| **Evolución del Catálogo de Productos** | **Esquema BSON flexible:** cada categoría define sus propios campos en `especificaciones`. | Requiere tablas EAV complejas o decenas de columnas `NULL` y migraciones `ALTER TABLE`. | Lanzamiento inmediato de nuevas categorías de productos sin tiempo de inactividad. |
+| **Escalabilidad Horizontal** | Nativa mediante **Sharding** en MongoDB y **Redis Cluster**. | Escalado principalmente vertical (más CPU/RAM en un solo servidor maestro). | Crecimiento sostenible a medida que Megashop se expanda a más distritos y ciudades. |
+| **Consistencia y Transaccionalidad** | Consistencia eventual entre caché Redis y persistencia MongoDB; mitigada con `DEL`/`EXPIRE` al cerrar el pedido. | Transacciones ACID nativas multi-tabla con integridad referencial estricta (`FOREIGN KEY`). | Balance óptimo entre velocidad en tiempo real (Redis) e integridad histórica (MongoDB). |
+
+### Resumen de Ventajas y Limitaciones de la Propuesta NoSQL
+- **Ventajas principales:**
+  - Lecturas completas de pedidos en una sola operación I/O sin `JOINs` costosos.
+  - Respuestas sub-milisegundo (`< 0.5 ms`) para tracking GPS, caché de checkout y validación de códigos OTP.
+  - Alta flexibilidad para almacenar productos de rubros heterogéneos (`TECNOLOGIA`, `SUPERMERCADO`, `FARMACIA`, `RESTAURANTE`, `HOGAR`) sin desperdiciar almacenamiento con valores `NULL`.
+  - Escalabilidad horizontal nativa y mantenimiento simplificado gracias al vencimiento automático (`TTL`) en memoria RAM.
+- **Limitaciones y mitigación aplicada:**
+  - **Sincronización entre caché y persistencia:** Al mantener dos motores (Redis y MongoDB), existe el riesgo de lecturas desactualizadas si solo se actualiza uno; se mitiga actualizando ambos motores en cada transición de estado crítica (ej. `PED-0006` → `EN_CAMINO`) y aplicando `TTL` cortos + invalidación explícita con `DEL`.
+  - **Integridad referencial no nativa entre colecciones:** A diferencia de SQL (`FOREIGN KEY`), la integridad entre `cliente_id`, `repartidor_id` y `pedido_id` se controla desde la capa de aplicación y las validaciones `$jsonSchema` en MongoDB.
+  - **Mayor uso de disco si se abusa del embebido:** Se mitiga embebiendo únicamente subdocumentos acotados (*1-a-pocos* o snapshots históricos como `items[]`) y normalizando colecciones de crecimiento independiente como `resenas_incidencias`.
 
 ---
 
