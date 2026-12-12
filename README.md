@@ -4,10 +4,12 @@ Proyecto de diseño e implementación de una solución basada en **Bases de Dato
 
 > 🌐 **Presentación Web Interactiva y Simulador de Consola (GitHub Pages):**  
 > **[Abrir Demo Interactiva — Megashop NoSQL ↗](https://luisllatas-dev.github.io/megashop-nosql-mongodb-redis/)**
+> ### Video de Exposicion
+> **[Abrir video de Exposición — Megashop NoSQL ↗](https://drive.google.com/file/d/1iqm34eRSLN2UIvKDycZpahZmz9rGGqQH/view?usp=sharing)**
 
 ---
 
-## 👥 Integrantes del Equipo
+## 👥 Integrantes del Equipo - Grupo 02
 - **Luis Llatas Mundaca**
 - **Erick Cárdenas Moscoso**
 - **Carlos Ocampo Zapata**
